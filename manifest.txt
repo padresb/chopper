@@ -1,0 +1,2 @@
+caps: mic audio-out
+why: To record a short sample after you tap Record.
