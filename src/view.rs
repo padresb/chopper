@@ -152,20 +152,25 @@ fn intro(c:&mut Canvas,f:&Typography,b:&Roles,saved:bool) {
         let color=if [0,3,5,10].contains(&i) {b.ink_1}else{mix(b.key,b.ink_1,0.20)};
         c.round_rect(rect(x,top,23.,23.),12.,color);
     }
-    let title=if saved {"Saved kit"} else {"Record once, play 12 pads"};
+    let title=if saved {"Saved kit"} else {"Turn a clap into a beat"};
     label(c,f,title,180.,y+144.,21.,b.ink_1);
     if saved {
-        label(c,f,"One kit stays on this device.",180.,y+182.,14.,b.ink_2);
+        label(c,f,"Tap Save kit after recording to keep one kit.",180.,y+182.,14.,b.ink_2);
     } else {
-        label(c,f,"Clap, tap or make a sound for up to",180.,y+185.,14.,b.ink_2);
-        label(c,f,"six seconds. Then tap Stop and slice.",180.,y+206.,14.,b.ink_2);
-        label(c,f,"Tap Save kit to keep your take.",180.,y+247.,13.,b.ink_2);
+        label(c,f,"Tap Record, clap twice, then Stop and slice.",180.,y+185.,14.,b.ink_2);
+        label(c,f,"Tap the pads to play 12 short samples.",180.,y+206.,14.,b.ink_2);
+        label(c,f,"Use Save kit to keep your recording.",180.,y+247.,13.,b.ink_2);
     }
 }
 
 pub fn draw(a:&App,c:&mut Canvas,f:&Typography,g:&Roles,b:&Roles) {
     c.fill(c.bounds(),g.chassis);
-    label(c,f,"Sample Chopper",180.,55.,18.,g.ink_1);
+    if a.offers_help() {
+        crate::help::header_ink(c,f,"Sample Chopper",crate::SUBTITLE,g.ink_1,g.ink_2);
+    } else {
+        label(c,f,"Sample Chopper",180.,46.,18.,g.ink_1);
+        label(c,f,crate::SUBTITLE,180.,68.,13.,g.ink_2);
+    }
     if let Some(rec)=&a.capture {
         let live=rec.live();
         if live {c.circle(360.,352.,25.,g.fault);}

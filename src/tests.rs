@@ -173,3 +173,27 @@ fn sdk_renders_synthetic_waveforms_in_both_appearances() {
     a.zoom=2;
     render(&a,"editor",true);
 }
+
+#[test]
+fn guide_does_not_record_change_a_draft_or_cover_the_microphone() {
+    let dir = Temp::new();
+    let mut a = dir.app();
+    tap(&mut a,334,50);
+    assert!(a.guide.open());
+    tap(&mut a,180,565);
+    tap(&mut a,28,60);
+    assert!(!a.guide.open() && a.capture.is_none());
+    a.install(synthetic(),true);
+    tap(&mut a,220,310);
+    tap(&mut a,334,50);
+    assert!(a.guide.open());
+    tap(&mut a,310,516);
+    tap(&mut a,28,60);
+    assert!(a.edit && a.dirty && !a.guide.open());
+    assert_eq!(a.kit, Some(synthetic()));
+    a.capture = Some(capture::mock_recording());
+    tap(&mut a,334,50);
+    assert!(!a.guide.open());
+    assert!(a.capture.as_ref().unwrap().live());
+    a.blur();
+}

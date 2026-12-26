@@ -2,6 +2,17 @@ mod capture;
 mod kit;
 mod mixer;
 mod view;
+mod help;
+
+pub const SUBTITLE: &str = "Turn recordings into playable samples";
+pub const GUIDE: &[(&str, &str)] = &[
+    ("Make your first kit", "Tap Record and allow the microphone. Clap, pause, then tap a table. Tap Stop and slice within six seconds or let recording stop automatically."),
+    ("Play the pads", "Each pad plays a piece of your recording. Tap two together to layer sounds. Stop all silences the pads."),
+    ("Trim a slice", "Tap a pad and choose Edit pad. Select In or Out and drag the waveform. Zoom for precision and tap Audition to listen."),
+    ("Change the sound", "Raise Pitch to play faster and higher. Reverse plays the slice backwards. Done returns to the pads."),
+    ("Keep sounds apart", "Give two pads the same choke group. Starting either pad fades the other out."),
+    ("Keep your work", "Save kit stores one kit on this device. Open it from Saved kit. Unsaved edits disappear when you quit."),
+];
 
 use kit::{Kit, Pad, RATE, PADS, GROUPS};
 use std::{io, path::{Path, PathBuf}, sync::mpsc::{self,Receiver,TryRecvError,RecvTimeoutError},
@@ -30,6 +41,7 @@ struct Drag {
 }
 
 struct App {
+    guide: help::Guide,
     file:PathBuf,
     kit:Option<Kit>,
     dirty:bool,
@@ -53,7 +65,7 @@ struct App {
 
 impl App {
     fn new(path:&Path) -> Self {
-        Self {file:path.to_owned(),kit:None,dirty:false,capture:None,job:None,
+        Self {guide:help::Guide::default(),file:path.to_owned(),kit:None,dirty:false,capture:None,job:None,
             output:mixer::Output::new(),saved:false,edit:false,pad:0,start:true,zoom:0,
             drag:None,down:None,armed:None,primary:None,slots:[None;16],active:0,failed:false,note:""}
     }
@@ -66,6 +78,7 @@ impl App {
     }
 
     fn blur(&mut self) {
+        self.guide.cancel_touch();
         if self.capture.take().is_some() {self.note="Recording canceled.";}
         if let (Some(drag),Some(kit))=(self.drag.take(),self.kit.as_mut()) {
             kit.pads[self.pad]=drag.before;
@@ -231,7 +244,20 @@ impl App {
         if let Some(kit)=&self.kit {self.output.hit(kit,i);}
     }
 
+    fn offers_help(&self) -> bool {
+        self.capture.is_none() && self.job.is_none()
+    }
+
     fn touch(&mut self,e:Event)->bool {
+        let idle = self.offers_help() && self.down.is_none() && self.slots == [None;16];
+        let was_open = self.guide.open();
+        if self.guide.handle(&e, idle) {
+            if !was_open && self.guide.open() {
+                self.output.stop();
+                if self.armed.take().is_some() { self.note = ""; }
+            }
+            return true;
+        }
         if self.job.is_some() {return false;}
         if e.kind==MT_UP {
             if let Some(slot)=self.slots.get_mut(e.code as usize) {return slot.take().is_some();}
@@ -294,15 +320,17 @@ fn main()->io::Result<()> {
     let mut recent=Instant::now();
     loop {
         dirty|=a.poll();
+        dirty |= a.guide.tick();
         if dirty && focused {
             view::draw(&a,&mut c,&fonts,fp::g(),fp::b());
+            a.guide.draw(&mut c, &fonts);
             screen.show_all(&c);
             dirty=false;
         }
         let busy=a.capture.is_some() || a.job.is_some() || a.active!=0 ||
             recent.elapsed()<Duration::from_millis(200);
         let wait=if busy {Duration::from_millis(24)} else {Duration::from_secs(3600)};
-        match events.recv_timeout(wait) {
+        match events.recv_timeout(a.guide.wait(wait)) {
             Ok(e) if e.kind==LIFECYCLE && e.value==QUIT=>break,
             Ok(e) if e.kind==LIFECYCLE && e.value==FOCUS_LOST=>{a.blur();focused=false;}
             Ok(e) if e.focus_gained()=>{fp::refresh();focused=true;dirty=true;}

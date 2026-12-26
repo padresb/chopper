@@ -1,8 +1,24 @@
 # Sample Chopper for VioletOS
 
+**Turn recordings into playable samples.**
+
+Tap the **ⓘ** button at the top right of the main screen for a short guide with examples. Scroll to read more. Tap Back or swipe right from the left edge to return.
+
+<img src="preview.png" width="245" alt="Sample Chopper in Violet Agent Preview"> <img src="guide.png" width="245" alt="First steps in the Sample Chopper guide">
+
+[Download v0.2.0](https://github.com/padresb/chopper/releases/tag/v0.2.0) · [VioletOS mission #195](https://github.com/Immortal-Protocols/VioletOS/issues/195)
+
+The two screens above are from the AArch64 build in Violet Agent Preview. All 16 host tests passed. The guide works offline and requires no additional permissions.
+
+## Get started
+
 Tap **Record**, allow microphone access and make a few sounds. Tap **Stop and slice** to open 12 playable pads. Each pad starts with a slice of your recording. Try tapping two pads together, then choose **Edit pad** to change the last one you played.
 
+<details><summary>Earlier examples from v0.1.0</summary>
+
 <img src="pads.png" width="270" alt="Twelve pads and a waveform highlighting the slice on pad seven"> <img src="editor.png" width="270" alt="Dark trim editor showing four-times zoom, pitch down three semitones, reverse and choke group A">
+
+</details>
 
 ## Recording
 
@@ -33,8 +49,8 @@ cargo test --offline -p chopper
 ./build chopper
 ```
 
-Use the packaged build so it includes the microphone and audio output manifest. The 12 host tests use synthetic impulses, simulated input and temporary files. They cover attack detection, interpolation, reverse playback, fades, simultaneous touches, choke groups, recording cancellation, trim controls and kit persistence. Set `CHOPPER_RENDER` to an existing directory to capture SDK test screens as BMPs.
+Use the packaged build so it includes the microphone and audio output manifest. The host tests use synthetic impulses, simulated input and temporary files. They cover attack detection, interpolation, reverse playback, fades, simultaneous touches, choke groups, recording cancellation, trim controls and kit persistence. Set `CHOPPER_RENDER` to an existing directory to capture SDK test screens as BMPs.
 
-The screenshots are host renders with synthetic waveforms. The AArch64 package passed Violet’s build checks. Microphone capture, latency, audio quality and simultaneous touches on a physical phone remain unverified.
+The earlier examples are host renders with synthetic waveforms. The AArch64 package passed Violet’s build checks. Microphone capture, latency, audio quality and simultaneous touches on a physical phone remain unverified.
 
 Built by [@padresb](https://github.com/padresb) for [Immortal-Protocols/VioletOS#195](https://github.com/Immortal-Protocols/VioletOS/issues/195).
